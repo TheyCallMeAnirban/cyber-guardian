@@ -1,0 +1,12 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+build
+.gemini
+.agent
+brain
+implementation_plan.md
+task.md
+walkthrough.md

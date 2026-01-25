@@ -1,16 +1,59 @@
-# React + Vite
+🛡️ Cyber Guard Pro: Advanced Threat Simulator
+Cyber Guard Pro is a high-fidelity, gamified training platform designed to educate users on modern cybersecurity threats. Through immersive simulations of phishing emails and high-stakes social engineering calls, users learn to identify forensic indicators and defend digital assets.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+🚀 Key Features
+Premium Security Dashboard: Real-time tracking of System Integrity, Analyst XP, and Clearance Tier.
+Mission-Based Learning: Tiered difficulty levels ranging from Bank KYC scams to "Digital Arrest" authority simulations.
+Forensic Analysis Mode (MCQ): A rigorous post-mission evaluation phase where users must identify specific threat vectors.
+Smartphone Dialer Interface: Realistic voice call simulations with formatted duration timers and professional UI.
+Progressive Difficulty: Tier-locking system that requires perfect mastery (4/4 correct answers) to advance.
 
-Currently, two official plugins are available:
+🛠️ Technology Stack
+Frontend: React (Vite)
+Styling: Vanilla CSS (Cyber-Industrial Theme) + Bootstrap 5
+Animations: Framer Motion (State-driven transitions & glitch effects)
+Icons: Lucide React
+State Management: React Context API (Global Game State)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+src/
+├── components/     # Global UI elements (Navbar, Footer, Layout)
+├── context/        # GameContext.jsx (XP, Risk Score, and Level logic)
+├── pages/
+│   ├── Home.jsx      # Landing page & Hero section
+│   ├── Dashboard.jsx # Mission Hub & Stats
+│   ├── Mission.jsx   # Core gameplay (Briefing, Scam, MCQ phases)
+│   └── Result.jsx    # Forensic report & score calculation
+├── services/       # apiClient.js (Scenario data & logic)
+└── styles/         # global.css (Design system & glassmorphism)
 
-## React Compiler
+🎮 Game Mechanics for Developers
+1. XP & Scoring System
+Logic: Strictly 250 XP per correct forensic question.
+Cap: Maximum 1000 XP per level.
+Stability: The applyResult function is memoized to prevent infinite score loops during mission completion.
+2. Level Progression
+Requirement: A mission is considered "Mastered" only if the user gets 4 out of 4 forensic questions right.
+Unlocking: The next Tier in the 
+Dashboard
+ remains locked until this perfect score is achieved.
+3. UI Guidelines
+Design Language: Deep blacks, vibrant success greens (#22c55e), and high-stakes reds (#e11d48).
+Terminology: All user-facing text must use professional spacing. Avoid technical underscores (e.g., use MISSION BRIEFING, not MISSION_BRIEFING).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+⚙️ Getting Started
+Prerequisites
+->Node.js (v16.0.0 or higher)
+->npm or yarn
 
-## Expanding the ESLint configuration
+Installation:-
+bash
+# Clone the repository
+git clone https://github.com/TheyCallMeAnirban/cyber-guardian.git
+# Navigate to project
+cd cyber-guardian
+# Install dependencies
+npm install
+# Start the development server
+npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+

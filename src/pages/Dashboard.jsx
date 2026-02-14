@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, Mail, Phone, UserCheck, Lock, Zap, Target, Activity } from "lucide-react";
+import { Shield, Mail, Phone, UserCheck, Lock, Zap, Target, Activity, ChevronRight, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useGame } from "../context/GameContext";
 
@@ -7,149 +7,211 @@ export default function Dashboard() {
     const navigate = useNavigate();
     const { level, riskScore, xp } = useGame();
 
+    const missionsCompleted = Math.floor(xp / 1000);
+    const integrity = 100 - riskScore;
+
+    let roleName = "TIER 1 ANALYST";
+    let roleColor = "var(--neon-cyan)";
+    if (xp >= 3000) { roleName = "ELITE GUARDIAN"; roleColor = "var(--neon-green)"; }
+    else if (xp >= 2000) { roleName = "TIER 3 OPERATIVE"; roleColor = "var(--neon-yellow)"; }
+    else if (xp >= 1000) { roleName = "TIER 2 SPECIALIST"; roleColor = "var(--neon-blue)"; }
+
     const missions = [
         {
-            id: 1,
-            title: "EMAIL PHISHING",
-            description: "A high-priority alert has appeared in the corporate inbox. Analyze the headers and sender credibility before taking action.",
-            icon: <Mail className="text-primary" size={32} />,
-            difficulty: "ENTRY",
-            type: "email",
-            minLevel: 1,
+            id: 1, title: "EMAIL PHISHING", type: "email",
+            desc: "Analyze a suspicious internship offer. Identify the scam before you fall for it.",
+            icon: <Mail size={24} />, difficulty: "ENTRY", diffColor: "var(--neon-green)", minLevel: 1,
         },
         {
-            id: 2,
-            title: "BANK KYC SCAM",
-            description: "A simulation of a standard financial fraud call. Identify the psychological pressure points used by the attacker.",
-            icon: <Phone className="text-warning" size={32} />,
-            difficulty: "INTERMEDIATE",
-            type: "voice_call",
-            minLevel: 2,
+            id: 2, title: "BANK KYC SCAM", type: "voice_call",
+            desc: "A financial fraud call is incoming. Identify the pressure tactics used by the attacker.",
+            icon: <Phone size={24} />, difficulty: "INTERMEDIATE", diffColor: "var(--neon-yellow)", minLevel: 2,
         },
         {
-            id: 3,
-            title: "AUTHORITY CALL",
-            description: "The most advanced social engineering tactic. Face a 'Digital Arrest' scenario from a high-authority impersonator.",
-            icon: <UserCheck className="text-danger" size={32} />,
-            difficulty: "ADVANCED",
-            type: "voice_call",
-            minLevel: 3,
+            id: 3, title: "AUTHORITY CALL", type: "voice_call",
+            desc: "Face a 'Digital Arrest' from a high-authority impersonator. Your composure is key.",
+            icon: <UserCheck size={24} />, difficulty: "ADVANCED", diffColor: "var(--neon-magenta)", minLevel: 3,
+        },
+        {
+            id: 4, title: "DEEPFAKE SCAM", type: "whatsapp_message",
+            desc: "A chilling extortion via WhatsApp. Detect synthetic media and handle blackmail like a pro.",
+            icon: <Shield size={24} />, difficulty: "EXPERT", diffColor: "var(--neon-magenta)", minLevel: 4,
         },
     ];
 
-    const handleStartMission = (missionLevel) => {
-        if (level >= missionLevel) {
-            navigate(`/mission?level=${missionLevel}`);
-        }
-    };
-
     return (
-        <div className="container py-5 min-vh-100">
-            <div className="d-flex justify-content-between align-items-center mb-5 border-bottom border-secondary pb-4">
-                <motion.div
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                >
-                    <h1 className="text-white mb-1" style={{ fontWeight: 800, letterSpacing: '4px', textShadow: '0 0 20px rgba(34, 197, 94, 0.4)' }}>COMMAND CENTER</h1>
-                    <p className="text-success font-monospace" style={{ fontSize: '0.9rem', fontWeight: 600 }}>[ STATUS: ACTIVE ] [ ENCRYPTION: SECURE ] [ USER: ANALYST ]</p>
-                </motion.div>
-
-                <div className="d-flex gap-5">
-                    <div className="text-end">
-                        <p className="text-secondary mb-0 label-small" style={{ fontWeight: 700 }}>SYSTEM INTEGRITY</p>
-                        <h2 className={riskScore > 70 ? 'text-danger' : 'text-success'} style={{ fontWeight: 800 }}>{100 - riskScore}%</h2>
-                    </div>
-                    <div className="text-end">
-                        <p className="text-secondary mb-0 label-small" style={{ fontWeight: 700 }}>ANALYST XP</p>
-                        <h2 className="text-primary" style={{ fontWeight: 800 }}>{xp}</h2>
-                    </div>
-                </div>
-            </div>
-
-            <div className="row g-4 mb-5">
-                <div className="col-md-4">
-                    <div className="cyber-card p-4 d-flex align-items-center gap-3 bg-black border-primary border-opacity-50 shadow-sm">
-                        <div className="bg-dark p-3 rounded border border-primary shadow-glow-blue">
-                            <Zap size={28} className="text-primary" />
-                        </div>
-                        <div>
-                            <p className="text-secondary mb-0 label-small">CLEARANCE LEVEL</p>
-                            <h4 className="mb-0 text-white" style={{ fontWeight: 700 }}>TIER {level} ANALYST</h4>
-                        </div>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="cyber-card p-4 d-flex align-items-center gap-3 bg-black border-warning border-opacity-50 shadow-sm">
-                        <div className="bg-dark p-3 rounded border border-warning shadow-glow-yellow">
-                            <Target size={28} className="text-warning" />
-                        </div>
-                        <div>
-                            <p className="text-secondary mb-0 label-small">MISSIONS NEUTRALIZED</p>
-                            <h4 className="mb-0 text-white" style={{ fontWeight: 700 }}>{level - 1} / 3</h4>
-                        </div>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="cyber-card p-4 d-flex align-items-center gap-3 bg-black border-success border-opacity-50 shadow-sm">
-                        <div className="bg-dark p-3 rounded border border-success shadow-glow-green">
-                            <Activity size={28} className="text-success" />
-                        </div>
-                        <div>
-                            <p className="text-secondary mb-0 label-small">THREAT OVERWATCH</p>
-                            <h4 className="mb-0 text-white" style={{ fontWeight: 700 }}>{riskScore > 50 ? 'ELEVATED' : 'STABLE'}</h4>
-                        </div>
+        <div className="container py-5 min-vh-100 position-relative" style={{ zIndex: 1 }}>
+            {/* Header */}
+            <div
+                className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5 pb-4 fade-in-up"
+                style={{ borderBottom: '1px solid rgba(0, 240, 255, 0.1)' }}
+            >
+                <div>
+                    <h1 className="mb-1" style={{
+                        fontWeight: 800, letterSpacing: '4px', fontSize: '1.8rem',
+                        color: '#fff'
+                    }}>
+                        COMMAND <span style={{ color: 'var(--neon-cyan)' }}>CENTER</span>
+                    </h1>
+                    <div className="d-flex align-items-center gap-2">
+                        <div style={{
+                            width: '8px', height: '8px', borderRadius: '50%',
+                            background: 'var(--neon-green)',
+                            boxShadow: '0 0 8px var(--neon-green)'
+                        }}></div>
+                        <span className="label-mono" style={{ color: 'var(--neon-green)' }}>
+                            SYSTEMS ONLINE // OPERATOR ACTIVE
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <h3 className="mb-4 font-monospace text-white" style={{ letterSpacing: '2px', fontWeight: 700 }}>DEPLOYMENT MODULES</h3>
+            {/* Stats Row */}
+            <div className="row g-3 mb-5">
+                <div className="col-md-4">
+                    <div
+                        className="hud-panel d-flex align-items-center gap-3 fade-in-up"
+                        style={{ animationDelay: '0.1s' }}
+                    >
+                        <div className="d-flex align-items-center justify-content-center" style={{
+                            width: '40px', height: '40px',
+                            border: `1px solid ${roleColor}`,
+                            borderRadius: '4px',
+                            background: `${roleColor}10`
+                        }}>
+                            <Zap size={20} style={{ color: roleColor }} />
+                        </div>
+                        <div>
+                            <div className="label-mono">CLEARANCE</div>
+                            <span style={{
+                                fontFamily: 'Orbitron', fontWeight: 700, fontSize: '0.9rem',
+                                color: roleColor
+                            }}>
+                                {roleName}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-4">
+                    <div
+                        className="hud-panel-yellow d-flex align-items-center gap-3 fade-in-up"
+                        style={{ animationDelay: '0.2s' }}
+                    >
+                        <div className="d-flex align-items-center justify-content-center" style={{
+                            width: '40px', height: '40px',
+                            border: '1px solid var(--neon-yellow)',
+                            borderRadius: '4px',
+                            background: 'rgba(255, 200, 0, 0.05)'
+                        }}>
+                            <Target size={20} style={{ color: 'var(--neon-yellow)' }} />
+                        </div>
+                        <div>
+                            <div className="label-mono">MISSIONS NEUTRALIZED</div>
+                            <span style={{
+                                fontFamily: 'Orbitron', fontWeight: 700, fontSize: '0.9rem',
+                                color: '#fff'
+                            }}>
+                                {missionsCompleted} / 4
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-md-4">
+                    <div
+                        className={`fade-in-up ${integrity > 50 ? 'hud-panel-green' : 'hud-panel-red'}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: '12px', animationDelay: '0.3s' }}
+                    >
+                        <div className="d-flex align-items-center justify-content-center" style={{
+                            width: '40px', height: '40px',
+                            border: `1px solid ${integrity > 50 ? 'var(--neon-green)' : 'var(--neon-magenta)'}`,
+                            borderRadius: '4px',
+                            background: integrity > 50 ? 'rgba(0, 255, 157, 0.05)' : 'rgba(255, 0, 64, 0.05)'
+                        }}>
+                            <Activity size={20} style={{ color: integrity > 50 ? 'var(--neon-green)' : 'var(--neon-magenta)' }} />
+                        </div>
+                        <div>
+                            <div className="label-mono">THREAT OVERWATCH</div>
+                            <span style={{
+                                fontFamily: 'Orbitron', fontWeight: 700, fontSize: '0.9rem',
+                                color: integrity > 50 ? 'var(--neon-green)' : 'var(--neon-magenta)'
+                            }}>
+                                {riskScore > 70 ? 'CRITICAL' : riskScore > 50 ? 'ELEVATED' : 'NOMINAL'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Mission Cards */}
+            <div className="d-flex align-items-center gap-2 mb-4">
+                <AlertTriangle size={16} style={{ color: 'var(--neon-cyan)' }} />
+                <h3 className="mb-0" style={{
+                    fontWeight: 700, letterSpacing: '3px', fontSize: '1.1rem',
+                    color: 'var(--neon-cyan)'
+                }}>
+                    DEPLOYMENT MODULES
+                </h3>
+            </div>
+
             <div className="row g-4">
-                {missions.map((m) => (
-                    <div key={m.id} className="col-md-4">
-                        <motion.div
-                            whileHover={{ y: -8, scale: 1.02 }}
-                            className={`cyber-card h-100 p-4 d-flex flex-column bg-black ${level < m.minLevel ? 'opacity-40 grayscale border-secondary' : 'border-success border-opacity-25'}`}
-                            style={{ transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', minHeight: '350px' }}
+                {missions.map((m, index) => (
+                    <div key={m.id} className="col-md-6 col-lg-3">
+                        <div
+                            className="cyber-card h-100 p-4 d-flex flex-column position-relative fade-in-up hover-scale"
+                            style={{ overflow: 'hidden', animationDelay: `${0.1 * index + 0.3}s`, transition: 'transform 0.2s' }}
                         >
-                            <div className="d-flex justify-content-between align-items-start mb-4">
-                                <div className="bg-dark p-3 rounded-circle border border-secondary shadow-sm">
+                            {/* Top bar */}
+                            <div className="d-flex justify-content-between align-items-center mb-4">
+                                <div className="d-flex align-items-center justify-content-center" style={{
+                                    width: '44px', height: '44px',
+                                    border: `1px solid ${m.diffColor}`,
+                                    borderRadius: '4px',
+                                    background: `${m.diffColor}08`,
+                                    color: m.diffColor
+                                }}>
                                     {m.icon}
                                 </div>
-                                <span className={`badge px-3 py-2 ${m.difficulty === 'ENTRY' ? 'bg-success' : m.difficulty === 'INTERMEDIATE' ? 'bg-warning' : 'bg-danger'}`} style={{ fontSize: '0.7rem', fontWeight: 800 }}>
+                                <span style={{
+                                    fontFamily: 'Orbitron',
+                                    fontSize: '0.6rem',
+                                    fontWeight: 700,
+                                    color: m.diffColor,
+                                    letterSpacing: '2px',
+                                    border: `1px solid ${m.diffColor}40`,
+                                    padding: '4px 10px',
+                                    borderRadius: '2px',
+                                    background: `${m.diffColor}08`
+                                }}>
                                     {m.difficulty}
                                 </span>
                             </div>
 
-                            <h3 className="text-white mb-3" style={{ fontWeight: 800 }}>{m.title}</h3>
-                            <p className="text-secondary flex-grow-1" style={{ fontSize: '1.05rem', lineHeight: '1.5' }}>{m.description}</p>
+                            <h4 className="mb-3" style={{
+                                fontWeight: 800, fontSize: '1rem', letterSpacing: '2px',
+                                color: '#fff'
+                            }}>
+                                {m.title}
+                            </h4>
 
-                            {level >= m.minLevel ? (
-                                <button
-                                    className="btn cyber-btn w-100 mt-4 py-3"
-                                    style={{ fontWeight: 800, fontSize: '1rem' }}
-                                    onClick={() => handleStartMission(m.id)}
-                                >
-                                    INITIALIZE MISSION
-                                </button>
-                            ) : (
-                                <div className="d-flex align-items-center justify-content-center gap-3 text-secondary mt-4 py-3 border border-secondary border-dashed rounded bg-dark">
-                                    <Lock size={20} />
-                                    <span className="font-monospace" style={{ fontWeight: 700, letterSpacing: '2px' }}>ENCRYPTED</span>
-                                </div>
-                            )}
-                        </motion.div>
+                            <p className="flex-grow-1 mb-4" style={{
+                                color: 'var(--text-secondary)',
+                                fontSize: '0.9rem',
+                                lineHeight: '1.5'
+                            }}>
+                                {m.desc}
+                            </p>
+
+                            <button
+                                className="cyber-btn w-100 d-flex align-items-center justify-content-center gap-2"
+                                style={{ borderRadius: '4px', padding: '12px' }}
+                                onClick={() => navigate(`/mission?level=${m.id}`)}
+                            >
+                                DEPLOY <ChevronRight size={16} />
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>
-
-            <style>{`
-                .label-small { font-size: 0.75rem; letter-spacing: 1.5px; opacity: 0.7; }
-                .grayscale { filter: grayscale(1); }
-                .shadow-glow-blue { box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
-                .shadow-glow-yellow { box-shadow: 0 0 15px rgba(234, 179, 8, 0.2); }
-                .shadow-glow-green { box-shadow: 0 0 15px rgba(34, 197, 94, 0.2); }
-                .border-dashed { border-style: dashed !important; }
-            `}</style>
         </div>
     );
 }

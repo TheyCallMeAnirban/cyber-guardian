@@ -1,44 +1,46 @@
-import { Github, Twitter, Linkedin, ExternalLink } from "lucide-react";
+import React from "react";
+import { Terminal } from "lucide-react";
 
 export default function Footer() {
     return (
-        <footer className="footer mt-auto py-5 bg-black border-top border-secondary border-opacity-25">
+        <footer className="mt-auto py-4 border-top" style={{
+            background: 'rgba(5, 10, 18, 0.95)',
+            borderColor: 'rgba(0, 240, 255, 0.08) !important'
+        }}>
             <div className="container">
-                <div className="row g-4 align-items-center">
-                    <div className="col-md-6 text-center text-md-start">
-                        <h5 className="text-white font-monospace mb-2" style={{ fontWeight: 800, letterSpacing: '2px' }}>
-                            CYBER GUARDIAN PRO
-                        </h5>
-                        <p className="text-secondary small mb-0 font-monospace">
-                            © 2026 CYBERCORP GLOBAL DEFENSE SYSTEMS. ALL RIGHTS RESERVED.
-                        </p>
+                <div className="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+                    <div className="d-flex align-items-center gap-2">
+                        <Terminal size={14} style={{ color: 'var(--neon-cyan)', opacity: 0.5 }} />
+                        <span style={{
+                            fontFamily: 'Share Tech Mono',
+                            fontSize: '0.8rem',
+                            color: 'var(--text-secondary)',
+                            letterSpacing: '1px'
+                        }}>
+                            CYBER<span style={{ color: 'var(--neon-cyan)' }}>GUARD</span> v2.0.26
+                        </span>
                     </div>
 
-                    <div className="col-md-6">
-                        <div className="d-flex justify-content-center justify-content-md-end gap-4">
-                            <div className="d-flex align-items-center gap-2 text-secondary cursor-pointer hover-text-success">
-                                <Github size={18} />
-                                <span className="small font-monospace d-none d-sm-inline">SOURCE CODE</span>
-                            </div>
-                            <div className="d-flex align-items-center gap-2 text-secondary cursor-pointer hover-text-primary">
-                                <Linkedin size={18} />
-                                <span className="small font-monospace d-none d-sm-inline">NETWORK</span>
-                            </div>
-                        </div>
+                    <div style={{
+                        fontFamily: 'Share Tech Mono',
+                        fontSize: '0.7rem',
+                        color: 'var(--neon-magenta)',
+                        letterSpacing: '1px',
+                        opacity: 0.8
+                    }}>
+                        ⚠ SIMULATION DATA — FOR EDUCATIONAL PURPOSES ONLY
                     </div>
-                </div>
 
-                <div className="mt-4 pt-4 border-top border-secondary border-opacity-10 text-center">
-                    <p className="text-secondary small mb-0 font-monospace" style={{ opacity: 0.5 }}>
-                        ALERT: SIMULATION DATA IS FOR EDUCATIONAL PURPOSES. ALWAYS VERIFY SENSITIVE INFO INDEPENDENTLY.
-                    </p>
+                    <span style={{
+                        fontFamily: 'Share Tech Mono',
+                        fontSize: '0.7rem',
+                        color: 'var(--text-dim)',
+                        letterSpacing: '1px'
+                    }}>
+                        © 2026 // ALL SYSTEMS NOMINAL<span className="typing-cursor"></span>
+                    </span>
                 </div>
             </div>
-
-            <style>{`
-        .hover-text-success:hover { color: var(--accent-green) !important; }
-        .hover-text-primary:hover { color: var(--accent-blue) !important; }
-      `}</style>
         </footer>
     );
 }

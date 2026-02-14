@@ -17,16 +17,22 @@ export function GameProvider({ children }) {
       xpGain = Math.min(1000, mcqScore * 250);
     }
 
-    setXp((prev) => prev + xpGain);
-
-    // Next level unlocks ONLY if all 4 questions are correct
-    if (delta > 0 && mcqScore === 4) {
-      setLevel((prev) => Math.min(3, prev + 1));
-    }
+    setXp((prev) => Math.min(4000, prev + xpGain));
   }, []);
 
   const updateScenario = useCallback((scenario) => {
     setCurrentScenario(scenario);
+  }, []);
+
+  const resetGame = useCallback(() => {
+    setRiskScore(0);
+    setXp(0);
+    setLevel(1);
+    setCurrentScenario(null);
+  }, []);
+
+  const triggerGameOver = useCallback(() => {
+    setRiskScore(100);
   }, []);
 
   return (
@@ -36,7 +42,9 @@ export function GameProvider({ children }) {
       level,
       currentScenario,
       setCurrentScenario: updateScenario,
-      applyResult
+      applyResult,
+      resetGame,
+      triggerGameOver
     }}>
       {children}
     </GameContext.Provider>

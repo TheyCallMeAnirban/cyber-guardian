@@ -26,41 +26,41 @@ export const fetchScenario = async (level = 1) => {
     1: {
       id: 1,
       type: "email",
-      title: "Suspicious Email",
-      sender: "security-alert@micr0soft-support.com",
-      subject: "Urgent: Unidentified Login Attempt",
-      script: "Someone from Russia tried to access your account. Click here to secure your account immediately or it will be locked in 24 hours.",
+      title: "Internship Scam Email",
+      sender: "careers@g00gle-internships.com",
+      subject: "🎉 Congratulations! You've Been Selected for Google STEP Internship 2026",
+      script: "Dear Candidate,\n\nWe are thrilled to inform you that you have been shortlisted for the Google STEP Internship Program 2026! Your profile stood out among 50,000+ applicants.\n\nTo secure your slot, you must complete your onboarding verification within the next 2 hours. This involves a quick video identity check — simply click the link below to begin.\n\nFailure to complete this step will result in your slot being reassigned to the next candidate on the waitlist.\n\nBest regards,\nGoogle University Programs Team",
       correctAction: "report",
-      manipulation: "Urgency + Fear",
-      linkUrl: "http://secure-login-verify.net/reset",
+      manipulation: "Too-Good-To-Be-True + Urgency",
+      linkUrl: "https://careers-g00gle.com/intern/apply-now",
       questions: [
         {
           id: 1,
-          text: "What is the biggest red flag in the sender's email address?",
-          options: ["It ends with .com", "The name 'Microsoft' is spelled with a zero ('micr0soft')", "It contains a hyphen", "It's a security alert"],
+          text: "What is the critical red flag in the sender's email domain?",
+          options: ["It uses HTTPS", "The domain 'g00gle' replaces the letter 'o' with zeros", "It ends with .com", "It mentions careers"],
           correctIndex: 1,
-          explanation: "Hackers often use 'look-alike' domains by swapping letters for numbers."
+          explanation: "Attackers use homoglyph attacks — replacing letters with similar-looking characters (o→0) to create fake but convincing domains."
         },
         {
           id: 2,
-          text: "Why does the email mention 'Russia' specifically?",
-          options: ["To provide location data", "To exploit fear and geopolitical tension", "Because Microsoft's servers are there", "It's a mandatory security requirement"],
+          text: "Why would a scam internship email ask you to 'complete onboarding within 2 hours'?",
+          options: ["Because real internships have tight deadlines", "To prevent you from verifying the offer with anyone", "Google has limited server capacity", "It's standard HR procedure"],
           correctIndex: 1,
-          explanation: "Mentioning specific regions often triggers immediate fear and bypasses critical thinking."
+          explanation: "Artificial urgency prevents victims from doing due diligence — like checking the official Google careers site or asking a mentor."
         },
         {
           id: 3,
-          text: "What should you do before clicking ANY link in a security email?",
-          options: ["Hover over the link to see the actual URL", "Click it quickly to save your account", "Reply to the email for confirmation", "Forward it to a friend"],
-          correctIndex: 0,
-          explanation: "Hovering reveals the true destination, which often differs from the displayed text."
+          text: "A website asks for camera and microphone access for 'video verification.' What should you do?",
+          options: ["Allow it — video interviews are normal", "Allow camera only, deny microphone", "Deny all permissions and close the site immediately", "Allow it but cover your camera"],
+          correctIndex: 2,
+          explanation: "Legitimate companies NEVER ask for device permissions through random links. Granting access can let attackers record you, capture biometrics, or create deepfakes."
         },
         {
           id: 4,
-          text: "What is the primary psychological tactic used here?",
-          options: ["Curiosity", "Helpfulness", "Scarcity and Urgency", "Friendship"],
+          text: "You receive an unexpected internship offer you never applied for. What's the safest first step?",
+          options: ["Click the link to check if it's real", "Reply asking for more details", "Verify independently on the company's official careers page", "Forward it to friends to celebrate"],
           correctIndex: 2,
-          explanation: "Threatening to lock the account within 24 hours forces the user to act without thinking."
+          explanation: "Never trust unsolicited 'you've been selected' emails. Always verify through the official company website — never through links in the email itself."
         }
       ]
     },
@@ -142,6 +142,45 @@ export const fetchScenario = async (level = 1) => {
           explanation: "Real legal issues are handled through physical notices and official stations, not random calls."
         }
       ]
+    },
+    4: {
+      id: 4,
+      type: "whatsapp_message",
+      title: "Deepfake Extortion",
+      sender: "Unknown Number (+91 XXXXX XXXXX)",
+      script: "I have your private photos. I will leak them on social media if you don't pay 50k INR in BTC within 2 hours. See attached for proof.",
+      correctAction: "block",
+      manipulation: "Extortion + Urgency",
+      questions: [
+        {
+          id: 1,
+          text: "What is the most characteristic feature of a video-based deepfake?",
+          options: ["Perfect lighting", "Unnatural blinking patterns or lip-sync glitches", "Too much background noise", "Extremely high resolution"],
+          correctIndex: 1,
+          explanation: "Deepfakes often struggle with biometric details like blinking, eye movement, and natural shadows."
+        },
+        {
+          id: 2,
+          text: "If you receive a threat like this, what is the FIRST action you should take?",
+          options: ["Pay the money to avoid leakage", "Argue with the attacker", "Do not respond, block them, and take screenshots for proof", "Delete the message immediately"],
+          correctIndex: 2,
+          explanation: "Responding or paying gives the attacker confirmation that you are vulnerable. Blocking and documenting is the first legal step."
+        },
+        {
+          id: 3,
+          text: "Which official Indian portal is dedicated to reporting such cyber-crimes?",
+          options: ["onlineservices.gov.in", "cybercrime.gov.in", "uidai.gov.in", "trai.gov.in"],
+          correctIndex: 1,
+          explanation: "The National Cyber Crime Reporting Portal (cybercrime.gov.in) is the specialized node for such complaints."
+        },
+        {
+          id: 4,
+          text: "How do scammers usually obtain the initial images to create deepfakes?",
+          options: ["Physical theft", "Publicly available social media profiles", "Govt ID databases", "Random guessing"],
+          correctIndex: 1,
+          explanation: "Maintaining strict privacy on social media is the best way to prevent your original photos from being harvested."
+        }
+      ]
     }
   };
 
@@ -152,17 +191,19 @@ export const submitDecision = async ({ scenarioId, action, level }) => {
   const scenarios = {
     1: "report",
     2: "hangup",
-    3: "hangup"
+    3: "hangup",
+    4: "block"
   };
 
-  const success = action === scenarios[level];
+  const isCorrect = action === scenarios[level];
+  const isIgnore = action === "ignore";
 
   return {
-    success,
-    deltaScore: success ? +20 : -30,
-    explanation: success
+    success: isCorrect || isIgnore,
+    deltaScore: isCorrect ? +20 : (isIgnore ? 0 : -30),
+    explanation: isCorrect
       ? "Great job! You identified the trap."
-      : "You fell for the pressure. Digital hygiene is key.",
+      : (isIgnore ? "Neutral action. You played it safe." : "You fell for the pressure. Digital hygiene is key."),
   };
 };
 

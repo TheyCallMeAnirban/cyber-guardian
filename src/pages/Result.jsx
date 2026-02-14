@@ -1,105 +1,135 @@
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { ShieldCheck, AlertTriangle } from "lucide-react";
-import { motion } from "framer-motion";
-import { submitDecision } from "../services/apiClient";
+import { ShieldCheck, AlertTriangle, FileText, Target } from "lucide-react";
+// import { motion } from "framer-motion";
+import { fetchScenario, submitDecision } from "../services/apiClient";
 import { useGame } from "../context/GameContext";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 
 export default function Result() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { currentScenario, applyResult, level: currentContextLevel } = useGame();
+  const { currentScenario: contextScenario, applyResult, level: currentContextLevel } = useGame();
 
   const action = params.get("action");
   const levelParam = parseInt(params.get("level") || currentContextLevel);
   const mcqScore = parseInt(params.get("mcqScore") || "0");
   const finalAction = action === "timeout" ? "continue" : action;
-  const [result, setResult] = useState(null);
+  const hasUpdated = useRef(false);
+
+  const result = useMemo(() => {
+    if (!action) return null;
+    const scenarios = { 1: "report", 2: "hangup", 3: "hangup", 4: "block" };
+    const isCorrect = action === "success" || action === scenarios[levelParam];
+    const isIgnore = action === "ignore";
+
+    return {
+      success: isCorrect || isIgnore,
+      deltaScore: isCorrect ? 20 : (isIgnore ? 0 : -30),
+      explanation: isCorrect ? "Great job! You identified the trap." :
+        (isIgnore ? "Neutral action. You played it safe." : "You fell for the pressure. Digital hygiene is key."),
+      mcqScore
+    };
+  }, [action, levelParam, mcqScore]);
 
   useEffect(() => {
-    if (!currentScenario || !action) return;
+    if (result && !hasUpdated.current) {
+      hasUpdated.current = true;
+      applyResult(result.deltaScore, mcqScore);
+    }
+  }, [result, applyResult, mcqScore]);
 
-    let isMounted = true;
-
-    const evaluate = async () => {
-      // If we finished MCQs, we already passed the scam part correctly
-      const evaluationAction = action === "success" ? currentScenario.correctAction : finalAction;
-
-      const res = await submitDecision({
-        scenarioId: currentScenario.id,
-        action: evaluationAction,
-        level: levelParam
-      });
-
-      if (isMounted) {
-        applyResult(res.deltaScore, mcqScore);
-        setResult({ ...res, mcqScore });
-      }
-    };
-
-    evaluate();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [currentScenario, action, applyResult, levelParam, finalAction, mcqScore]);
-
-  if (!result) {
-    return (
-      <div className="container min-vh-100 d-flex justify-content-center align-items-center">
-        <div className="text-center">
-          <div className="spinner-border text-success mb-3" role="status"></div>
-          <p className="text-glow-green font-monospace">COMPILING MISSION REPORT...</p>
-        </div>
-      </div>
-    );
+  if (!action || !result) {
+    navigate("/dashboard");
+    return null;
   }
 
-  const isWin = action === "success" || action === "ignore";
+  const isWin = result.success || action === "ignore";
 
   return (
-    <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
-      <motion.div
-        className={`cyber-card p-5 text-center col-md-7 ${isWin ? 'border-success' : 'border-danger'}`}
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        style={{ background: 'rgba(0, 0, 0, 0.9)', boxShadow: isWin ? '0 0 30px rgba(34, 197, 94, 0.2)' : '0 0 30px rgba(239, 68, 68, 0.2)' }}
+    <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5 position-relative" style={{ zIndex: 1 }}>
+      <div className="cyber-card p-5 text-center col-md-7 fade-in-up"
       >
-        {isWin ? (
-          <ShieldCheck size={100} className="text-success mb-4 text-glow-green" />
-        ) : (
-          <AlertTriangle size={100} className="text-danger mb-4 text-glow-red" />
-        )}
+        {/* Status badge */}
+        <div className="label-mono mb-4" style={{ letterSpacing: '3px', color: 'var(--text-dim)' }}>
+          CLASSIFIED // REPORT ID: CG-{levelParam}-{Date.now().toString(36).slice(-4).toUpperCase()}
+        </div>
 
-        <h1 className={`mb-4 ${isWin ? 'text-success' : 'text-danger'}`} style={{ fontWeight: 800, letterSpacing: '2px' }}>
+        {/* Icon */}
+        <div className="mb-4 d-flex justify-content-center scale-in"
+        >
+          <div className="d-flex align-items-center justify-content-center" style={{
+            width: '80px', height: '80px',
+            border: `2px solid ${isWin ? 'var(--neon-green)' : 'var(--neon-magenta)'}`,
+            borderRadius: '8px',
+            background: isWin ? 'rgba(0, 255, 157, 0.05)' : 'rgba(255, 0, 64, 0.05)',
+            boxShadow: isWin ? 'var(--glow-green)' : 'var(--glow-magenta)'
+          }}>
+            {isWin ? (
+              <ShieldCheck size={40} style={{ color: 'var(--neon-green)' }} />
+            ) : (
+              <AlertTriangle size={40} style={{ color: 'var(--neon-magenta)' }} />
+            )}
+          </div>
+        </div>
+
+        {/* Title */}
+        <h1 className={`mb-2 ${isWin ? 'text-glow-green' : 'text-glow-red'}`} style={{
+          fontWeight: 900, letterSpacing: '4px', fontSize: '1.8rem'
+        }}>
           {isWin ? "MISSION ACCOMPLISHED" : "SECURITY BREACH"}
         </h1>
+        <p className="label-mono mb-4" style={{ color: 'var(--text-secondary)' }}>
+          {isWin ? "THREAT NEUTRALIZED SUCCESSFULLY" : "DEFENSIVE PERIMETER COMPROMISED"}
+        </p>
 
+        {/* MCQ Score */}
         {action === "success" && (
-          <div className="mb-4 p-4 bg-black rounded border border-secondary shadow-sm">
-            <h5 className="text-secondary font-monospace mb-3" style={{ fontSize: '0.9rem' }}>THREAT ANALYSIS ACCURACY</h5>
-            <div className="d-flex justify-content-center gap-3 mt-2">
-              {[1, 2, 3, 4].map(idx => (
-                <div
-                  key={idx}
-                  className={`rounded-circle ${idx <= result.mcqScore ? 'bg-success shadow-glow' : 'bg-dark border border-secondary'}`}
-                  style={{ width: '20px', height: '20px' }}
-                ></div>
-              ))}
+          <div className="hud-panel-green mb-4 text-start fade-in-up"
+          >
+            <div className="label-mono mb-2" style={{ color: 'var(--neon-green)' }}>
+              <Target size={12} className="me-1" /> THREAT ANALYSIS ACCURACY
             </div>
-            <p className="mt-3 text-white fs-4" style={{ fontWeight: 700 }}>{result.mcqScore} / 4 Correct Vectors Identified</p>
+            <div className="d-flex align-items-center gap-3 mt-2">
+              <div className="d-flex gap-2">
+                {[1, 2, 3, 4].map(idx => (
+                  <div
+                    key={idx}
+                    style={{
+                      width: '16px', height: '16px', borderRadius: '3px',
+                      background: idx <= result.mcqScore ? 'var(--neon-green)' : 'rgba(0, 240, 255, 0.1)',
+                      border: `1px solid ${idx <= result.mcqScore ? 'var(--neon-green)' : 'rgba(0, 240, 255, 0.15)'}`,
+                      boxShadow: idx <= result.mcqScore ? '0 0 8px var(--neon-green)' : 'none'
+                    }}
+                  ></div>
+                ))}
+              </div>
+              <span style={{
+                fontFamily: 'Orbitron', fontWeight: 700, fontSize: '1rem',
+                color: '#fff'
+              }}>
+                {result.mcqScore} / 4 Vectors Identified
+              </span>
+            </div>
           </div>
         )}
 
+        {/* Ignore result */}
         {action === "ignore" && (
-          <div className="mb-4 p-4 bg-black rounded border border-success border-opacity-25">
-            <p className="text-success fs-4 mb-0" style={{ fontWeight: 600 }}>Decisive action: You ignored a potential threat.</p>
-            <p className="text-secondary mt-2">While safe, next time try to <strong>ANALYZE</strong> the threat for deeper forensic training.</p>
+          <div className="hud-panel-yellow mb-4 text-start fade-in-up"
+          >
+            <p className="mb-1" style={{ color: '#fff', fontWeight: 600 }}>Defensive protocol: Threat ignored</p>
+            <p className="mb-0" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+              While safe, next time try to <strong style={{ color: 'var(--neon-cyan)' }}>ANALYZE</strong> the threat for deeper forensic training.
+            </p>
           </div>
         )}
 
-        <div className="bg-dark p-4 rounded mb-5 border border-secondary shadow-lg">
-          <p className="text-white mb-0 font-monospace fs-5" style={{ lineHeight: '1.4' }}>
+        {/* Explanation */}
+        <div className="hud-panel mb-4 text-start">
+          <div className="label-mono mb-2" style={{ color: 'var(--neon-cyan)' }}>
+            <FileText size={12} className="me-1" /> DEBRIEF
+          </div>
+          <p className="mb-0" style={{ fontSize: '1.05rem', lineHeight: '1.6', color: 'var(--text-primary)' }}>
             {action === "ignore"
               ? "Your defensive protocol was sufficient. The threat has been neutralized by avoidance."
               : isWin
@@ -108,16 +138,14 @@ export default function Result() {
           </p>
         </div>
 
-        <div className="d-flex flex-column gap-3 px-md-5">
-          <button
-            className="btn cyber-btn py-3 fs-5"
-            style={{ fontWeight: 700 }}
-            onClick={() => navigate("/dashboard")}
-          >
-            {isWin ? "RETURN TO COMMAND CENTER" : "RETRY MISSION"}
-          </button>
-        </div>
-      </motion.div>
+        {/* Action */}
+        <button className="cyber-btn-primary w-100 py-3 mt-3 hover-scale"
+          style={{ borderRadius: '4px' }}
+          onClick={() => navigate("/dashboard")}
+        >
+          {isWin ? "RETURN TO COMMAND CENTER" : "RETRY MISSION"}
+        </button>
+      </div>
     </div>
   );
 }
